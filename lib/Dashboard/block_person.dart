@@ -1,32 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../Constants/colors.dart';
+import '../core/widgets/app_app_bar.dart';
 
-class BlockPerson extends StatefulWidget {
+class BlockPerson extends StatelessWidget {
   const BlockPerson({super.key});
 
   @override
-  State<BlockPerson> createState() => _BlockPersonState();
-}
-
-class _BlockPersonState extends State<BlockPerson> {
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        iconTheme: const IconThemeData(color: AppColors.white),
-        title: const Text(
-          "Person",
-          style: TextStyle(color: AppColors.white),
-        ),
-      ),
-      body: Column(
-        children: [
-
-
-        ],
-      ),
+    return const Scaffold(
+      appBar: CommonAppBar(title: 'Person'),
+      body: Center(child: Text('Person details placeholder')),
     );
   }
 }

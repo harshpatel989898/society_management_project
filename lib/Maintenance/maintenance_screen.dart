@@ -1,59 +1,45 @@
 import 'package:flutter/material.dart';
 
-class MaintenanceScreen extends StatefulWidget {
+import '../core/constants/app_sizes.dart';
+import '../core/widgets/app_app_bar.dart';
+
+class MaintenanceScreen extends StatelessWidget {
   const MaintenanceScreen({super.key});
 
   @override
-  State<MaintenanceScreen> createState() => _MaintenanceScreenState();
-}
-
-class _MaintenanceScreenState extends State<MaintenanceScreen> {
-  @override
   Widget build(BuildContext context) {
+    const bills = [
+      ('Flat A-101', 'Rs 5000', 'Paid'),
+      ('Flat A-102', 'Rs 4500', 'Pending'),
+      ('Flat B-201', 'Rs 6000', 'Paid'),
+      ('Flat B-202', 'Rs 4000', 'Pending'),
+    ];
+
     return Scaffold(
-
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Maintenance Details",
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 20),
-
-            // Example: List of maintenance dues
-            Expanded(
-              child: ListView(
-                children: [
-                  _buildMaintenanceCard("Flat A-101", "₹ 5000", "Paid"),
-                  _buildMaintenanceCard("Flat A-102", "₹ 4500", "Pending"),
-                  _buildMaintenanceCard("Flat B-201", "₹ 6000", "Paid"),
-                  _buildMaintenanceCard("Flat B-202", "₹ 4000", "Pending"),
-                ],
+      appBar: const CommonAppBar(title: 'Maintenance'),
+      body: ListView.separated(
+        padding: const EdgeInsets.all(AppSizes.md),
+        itemCount: bills.length,
+        separatorBuilder: (context, index) =>
+            const SizedBox(height: AppSizes.sm),
+        itemBuilder: (context, index) {
+          final bill = bills[index];
+          final isPaid = bill.$3 == 'Paid';
+          return Card(
+            child: ListTile(
+              leading: const Icon(Icons.receipt_long_outlined),
+              title: Text(bill.$1),
+              subtitle: Text('Amount: ${bill.$2}'),
+              trailing: Text(
+                bill.$3,
+                style: TextStyle(
+                  color: isPaid ? Colors.green : Colors.red,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMaintenanceCard(String flatNo, String amount, String status) {
-    Color statusColor = status == "Paid" ? Colors.green : Colors.red;
-    return Card(
-      elevation: 3,
-      margin: EdgeInsets.symmetric(vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: ListTile(
-        leading: Icon(Icons.home, color: Colors.blueAccent),
-        title: Text(flatNo),
-        subtitle: Text("Amount: $amount"),
-        trailing: Text(
-          status,
-          style: TextStyle(color: statusColor, fontWeight: FontWeight.bold),
-        ),
+          );
+        },
       ),
     );
   }
