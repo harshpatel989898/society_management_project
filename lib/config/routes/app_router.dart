@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../screens/auth/login_screen.dart';
@@ -11,8 +10,10 @@ import '../../screens/splash/splash_screen.dart';
 import '../../screens/visitors/visitors_screen.dart';
 import 'route_names.dart';
 
-final appRouterProvider = Provider<GoRouter>(
-  (ref) => GoRouter(
+class AppRouter {
+  const AppRouter._();
+
+  static final router = GoRouter(
     initialLocation: RouteNames.splash,
     routes: [
       GoRoute(
@@ -48,5 +49,5 @@ final appRouterProvider = Provider<GoRouter>(
         builder: (context, state) => const VisitorsScreen(),
       ),
     ],
-  ),
-);
+  );
+}

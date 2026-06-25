@@ -1,6 +1,4 @@
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter/foundation.dart';
 
 import '../models/app_user_role.dart';
 import '../repository/auth_repository.dart';
@@ -37,58 +35,72 @@ class LoginFormState {
   }
 }
 
-final authServiceProvider = Provider<AuthService>((ref) => AuthService());
+class AuthProvider extends ChangeNotifier {
+  AuthProvider({AuthRepository? authRepository})
+    : _authRepository = authRepository ?? AuthRepository(AuthService());
 
-final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => AuthRepository(ref.watch(authServiceProvider)),
-);
+  final AuthRepository _authRepository;
 
-final passwordVisibilityProvider = StateProvider<bool>((ref) => true);
+  LoginFormState _loginFormState = const LoginFormState();
+  AppUserRole _selectedRole = AppUserRole.resident;
+  bool _obscurePassword = true;
 
-final selectedRoleProvider = StateProvider<AppUserRole>(
-  (ref) => AppUserRole.resident,
-);
-
-final loginFormProvider = NotifierProvider<LoginFormController, LoginFormState>(
-  LoginFormController.new,
-);
-
-class LoginFormController extends Notifier<LoginFormState> {
-  @override
-  LoginFormState build() => const LoginFormState();
+  LoginFormState get loginFormState => _loginFormState;
+  AppUserRole get selectedRole => _selectedRole;
+  bool get obscurePassword => _obscurePassword;
 
   void updateEmail(String value) {
-    state = state.copyWith(email: value, clearError: true);
+    _loginFormState = _loginFormState.copyWith(email: value, clearError: true);
+    notifyListeners();
   }
 
   void updatePassword(String value) {
-    state = state.copyWith(password: value, clearError: true);
+    _loginFormState = _loginFormState.copyWith(
+      password: value,
+      clearError: true,
+    );
+    notifyListeners();
+  }
+
+  void updateSelectedRole(AppUserRole role) {
+    _selectedRole = role;
+    notifyListeners();
+  }
+
+  void togglePasswordVisibility() {
+    _obscurePassword = !_obscurePassword;
+    notifyListeners();
   }
 
   Future<bool> submit(AppUserRole role) async {
-    if (!state.canSubmit) {
-      state = state.copyWith(
+    if (!_loginFormState.canSubmit) {
+      _loginFormState = _loginFormState.copyWith(
         errorMessage: 'Enter a valid email and a password with 6+ characters.',
       );
+      notifyListeners();
       return false;
     }
 
-    state = state.copyWith(isLoading: true, clearError: true);
+    _loginFormState = _loginFormState.copyWith(
+      isLoading: true,
+      clearError: true,
+    );
+    notifyListeners();
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .loginWithEmail(
-            email: state.email.trim(),
-            password: state.password,
-            role: role,
-          );
-      state = state.copyWith(isLoading: false);
+      await _authRepository.loginWithEmail(
+        email: _loginFormState.email.trim(),
+        password: _loginFormState.password,
+        role: role,
+      );
+      _loginFormState = _loginFormState.copyWith(isLoading: false);
+      notifyListeners();
       return true;
     } catch (_) {
-      state = state.copyWith(
+      _loginFormState = _loginFormState.copyWith(
         isLoading: false,
         errorMessage: 'Unable to login. Please try again.',
       );
+      notifyListeners();
       return false;
     }
   }

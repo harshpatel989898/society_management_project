@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../config/routes/route_names.dart';
 import '../../core/constants/app_colors.dart';
@@ -9,12 +9,12 @@ import '../../core/helpers/responsive_layout.dart';
 import '../../models/app_user_role.dart';
 import '../../providers/auth_provider.dart';
 
-class RoleSelectionScreen extends ConsumerWidget {
+class RoleSelectionScreen extends StatelessWidget {
   const RoleSelectionScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final selectedRole = ref.watch(selectedRoleProvider);
+  Widget build(BuildContext context) {
+    final selectedRole = context.watch<AuthProvider>().selectedRole;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Select Role')),
@@ -59,8 +59,9 @@ class RoleSelectionScreen extends ConsumerWidget {
                               role: role,
                               isSelected: role == selectedRole,
                               onTap: () {
-                                ref.read(selectedRoleProvider.notifier).state =
-                                    role;
+                                context.read<AuthProvider>().updateSelectedRole(
+                                  role,
+                                );
                               },
                             ),
                         ],

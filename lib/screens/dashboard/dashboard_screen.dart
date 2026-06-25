@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
@@ -13,13 +13,13 @@ import '../maintenance/maintenance_screen.dart';
 import '../notice/notice_screen.dart';
 import '../visitors/visitors_screen.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final selectedIndex = ref.watch(dashboardTabProvider);
-    final role = ref.watch(selectedRoleProvider);
+  Widget build(BuildContext context) {
+    final selectedIndex = context.watch<DashboardProvider>().selectedTabIndex;
+    final role = context.watch<AuthProvider>().selectedRole;
 
     return Scaffold(
       appBar: CommonAppBar(title: role.dashboardTitle),
@@ -38,7 +38,7 @@ class DashboardScreen extends ConsumerWidget {
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: (index) {
-          ref.read(dashboardTabProvider.notifier).state = index;
+          context.read<DashboardProvider>().updateSelectedTab(index);
         },
         destinations: const [
           NavigationDestination(
@@ -72,14 +72,14 @@ class DashboardScreen extends ConsumerWidget {
   }
 }
 
-class _DashboardHome extends ConsumerWidget {
+class _DashboardHome extends StatelessWidget {
   const _DashboardHome({required this.role});
 
   final AppUserRole role;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final stats = ref.watch(residentStatsProvider);
+  Widget build(BuildContext context) {
+    final stats = context.watch<DashboardProvider>().residentStats;
     final actions = _actionsForRole(role);
 
     return SingleChildScrollView(
@@ -299,18 +299,20 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _ActionTile extends ConsumerWidget {
+class _ActionTile extends StatelessWidget {
   const _ActionTile({required this.action});
 
   final _DashboardAction action;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(AppSizes.radius),
         onTap: () {
-          ref.read(dashboardTabProvider.notifier).state = action.targetTabIndex;
+          context.read<DashboardProvider>().updateSelectedTab(
+            action.targetTabIndex,
+          );
         },
         child: Padding(
           padding: const EdgeInsets.all(AppSizes.md),
